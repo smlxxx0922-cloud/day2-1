@@ -12,10 +12,10 @@
   <header id="top">
     <h1>브루잉로드</h1>
     <p>매일 아침 볶는 싱글오리진</p>
+    <p id="open-status"></p>
     <div>
-      <!-- 2단계에서 링크 연결 -->
-      <a id="btn-call">전화 걸기</a>
-      <a id="btn-map">지도 보기</a>
+      <a id="btn-call" href="tel:031-000-0000">전화 걸기</a>
+      <a id="btn-map" href="https://map.naver.com/p/search/%EB%B8%8C%EB%A3%A8%EC%9E%89%EB%A1%9C%EB%93%9C%20%EA%B9%80%ED%8F%AC%20%EA%B1%B8%ED%8F%AC%EB%8F%99" target="_blank" rel="noopener">지도 보기</a>
     </div>
   </header>
 
@@ -65,8 +65,8 @@
 
       <h2>연락처</h2>
       <ul>
-        <li><span>전화</span> <span>031-000-0000</span></li>
-        <li><span>인스타그램</span> <span>@brewingroad</span></li>
+        <li><span>전화</span> <a href="tel:031-000-0000">031-000-0000</a></li>
+        <li><span>인스타그램</span> <a href="https://www.instagram.com/brewingroad/" target="_blank" rel="noopener">@brewingroad</a></li>
       </ul>
     </section>
 
@@ -75,6 +75,56 @@
   <footer>
     <p>© 브루잉로드</p>
   </footer>
+
+  <script>
+    // 영업 시간표 (요일 번호: 0=일 ~ 6=토), 한국 시간 기준
+    var HOURS = {
+      0: { open: 10, close: 18 }, // 일
+      1: null,                    // 월: 휴무
+      2: { open: 8, close: 20 },  // 화
+      3: { open: 8, close: 20 },  // 수
+      4: { open: 8, close: 20 },  // 목
+      5: { open: 8, close: 20 },  // 금
+      6: { open: 10, close: 18 }  // 토
+    };
+    var DAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function getSeoulNow() {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Seoul', weekday: 'short',
+        hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+      }).formatToParts(new Date());
+      var now = {};
+      parts.forEach(function (p) { now[p.type] = p.value; });
+      return {
+        day: DAY_INDEX[now.weekday],
+        minutes: parseInt(now.hour, 10) * 60 + parseInt(now.minute, 10)
+      };
+    }
+
+    function updateOpenStatus() {
+      var el = document.getElementById('open-status');
+      if (!el) return;
+      var now = getSeoulNow();
+      var today = HOURS[now.day];
+      var text;
+
+      if (!today) {
+        text = '오늘은 휴무일입니다 (화요일 08:00 오픈)';
+      } else if (now.minutes < today.open * 60) {
+        text = '오픈 전 · ' + pad(today.open) + ':00 오픈';
+      } else if (now.minutes < today.close * 60) {
+        text = '영업 중 · ' + pad(today.close) + ':00까지';
+      } else {
+        text = '오늘 영업이 끝났습니다';
+      }
+      el.textContent = text;
+    }
+
+    updateOpenStatus();
+  </script>
 
 </body>
 </html>
